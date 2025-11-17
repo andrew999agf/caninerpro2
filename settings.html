@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - BVD Canine Pro</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="auth.js"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">BVD</div>
+            <div class="logo-text">Canine Pro</div>
+        </div>
+
+        <nav>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">
+                        📊 Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="dogs.html" class="nav-link">
+                        🐕 Dogs & Puppies
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="health.html" class="nav-link">
+                        ❤️ Health & Care
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="contacts.html" class="nav-link">
+                        👥 Contacts
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="finance.html" class="nav-link">
+                        💰 Finance
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="tasks.html" class="nav-link">
+                        📋 Tasks
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="settings.html" class="nav-link active">
+                        ⚙️ Settings
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-icon">👤</div>
+                <div class="user-details">
+                    <div class="user-name" id="currentUser">Admin</div>
+                    <button class="btn-logout" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="header">
+            <h1 class="page-title">Settings</h1>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Account Security</h2>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning" style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin-bottom: 20px;">
+                    <strong>⚠️ Important Security Notice</strong><br>
+                    This is client-side authentication only. For production AWS deployment, you MUST implement server-side authentication using AWS Cognito, Lambda, or similar backend services.
+                </div>
+
+                <div id="successMessage" class="alert alert-success" style="background: #d4edda; border-left: 4px solid #28a745; padding: 15px; margin-bottom: 20px; display: none;">
+                    <strong>✓ Password changed successfully!</strong>
+                </div>
+
+                <div id="errorMessage" class="alert alert-danger" style="background: #f8d7da; border-left: 4px solid #dc3545; padding: 15px; margin-bottom: 20px; display: none;">
+                    <strong>✗ Error:</strong> <span id="errorText"></span>
+                </div>
+
+                <form id="passwordForm" onsubmit="changePassword(event)">
+                    <div class="form-group">
+                        <label class="form-label">Current Username</label>
+                        <input type="text" class="form-input" id="currentUsername" readonly style="background: #f5f5f5;">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">New Username</label>
+                        <input type="text" class="form-input" id="newUsername" placeholder="Enter new username">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Current Password *</label>
+                        <input type="password" class="form-input" id="currentPassword" placeholder="Enter current password" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">New Password *</label>
+                        <input type="password" class="form-input" id="newPassword" placeholder="Enter new password" required minlength="8">
+                        <small style="color: #666;">Minimum 8 characters</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Confirm New Password *</label>
+                        <input type="password" class="form-input" id="confirmPassword" placeholder="Confirm new password" required minlength="8">
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="window.location.href='index.html'">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Update Credentials</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+            <div class="card-header">
+                <h2 class="card-title">Business Information & Logo</h2>
+            </div>
+            <div class="card-body">
+                <div id="businessSuccessMessage" class="alert alert-success" style="background: #d4edda; border-left: 4px solid #28a745; padding: 15px; margin-bottom: 20px; display: none;">
+                    <strong>✓ Business information saved successfully!</strong>
+                </div>
+
+                <form id="businessForm" onsubmit="saveBusinessInfo(event)">
+                    <div class="form-group">
+                        <label class="form-label">Business Logo</label>
+                        <input type="file" class="form-input" id="logoUpload" accept="image/*" onchange="previewLogo(event)">
+                        <small style="color: #666;">Upload your logo for invoices (PNG, JPG - Max 2MB)</small>
+                        <div id="logoPreview" style="margin-top: 15px; padding: 20px; background: #f9f9f9; border-radius: 8px; text-align: center;">
+                            <div id="currentLogo" style="min-height: 80px; display: flex; align-items: center; justify-content: center;">
+                                <span style="color: #999;">No logo uploaded</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Business Name *</label>
+                            <input type="text" class="form-input" id="businessName" placeholder="e.g., Bosque Valley Doodles" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-input" id="businessPhone" placeholder="(555) 123-4567">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-input" id="businessEmail" placeholder="info@yourbusiness.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Street Address</label>
+                        <input type="text" class="form-input" id="businessAddress" placeholder="123 Main Street">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">City</label>
+                            <input type="text" class="form-input" id="businessCity" placeholder="Your City">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">State</label>
+                            <input type="text" class="form-input" id="businessState" placeholder="ST" maxlength="2">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">ZIP Code</label>
+                            <input type="text" class="form-input" id="businessZip" placeholder="12345" maxlength="10">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Save Business Information</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+            <div class="card-header">
+                <h2 class="card-title">Feed Link</h2>
+            </div>
+            <div class="card-body">
+                <p>Access the Community Feed to connect with your clients and share updates!</p>
+                <a href="feed.html" class="btn btn-primary" style="margin-top: 10px;">
+                    🌐 Go to Community Feed
+                </a>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+            <div class="card-header">
+                <h2 class="card-title">AWS Deployment Guide</h2>
+            </div>
+            <div class="card-body">
+                <h3 style="margin-top: 0;">For Production Deployment on AWS:</h3>
+                <ol style="line-height: 1.8;">
+                    <li><strong>AWS Amplify</strong> - Easy deployment with built-in authentication
+                        <ul>
+                            <li>Includes AWS Cognito for user management</li>
+                            <li>Automatic HTTPS and CDN</li>
+                        </ul>
+                    </li>
+                    <li><strong>AWS S3 + CloudFront + Cognito</strong>
+                        <ul>
+                            <li>Host static files on S3</li>
+                            <li>Use CloudFront for CDN</li>
+                            <li>Implement AWS Cognito for authentication</li>
+                        </ul>
+                    </li>
+                    <li><strong>API Gateway + Lambda</strong>
+                        <ul>
+                            <li>Add backend API for authentication</li>
+                            <li>Store credentials securely in AWS Secrets Manager</li>
+                        </ul>
+                    </li>
+                </ol>
+                <p style="margin-top: 15px; padding: 10px; background: #e3f2fd; border-radius: 5px;">
+                    <strong>📚 Resources:</strong><br>
+                    <a href="https://aws.amazon.com/amplify/" target="_blank">AWS Amplify Documentation</a><br>
+                    <a href="https://aws.amazon.com/cognito/" target="_blank">AWS Cognito Documentation</a>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCurrentCredentials();
+        });
+
+        function loadCurrentCredentials() {
+            const storedCreds = JSON.parse(localStorage.getItem('bvd_credentials') || '{}');
+            const currentUsername = storedCreds.username || 'admin';
+            document.getElementById('currentUsername').value = currentUsername;
+        }
+
+        function changePassword(event) {
+            event.preventDefault();
+
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newUsername = document.getElementById('newUsername').value.trim();
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            // Hide messages
+            document.getElementById('successMessage').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+
+            // Validate passwords match
+            if (newPassword !== confirmPassword) {
+                showError('New passwords do not match');
+                return;
+            }
+
+            // Get stored credentials
+            const storedCreds = JSON.parse(localStorage.getItem('bvd_credentials') || '{}');
+            const validPassword = storedCreds.password || 'bvdcanine2024';
+
+            // Verify current password
+            if (currentPassword !== validPassword) {
+                showError('Current password is incorrect');
+                return;
+            }
+
+            // Update credentials
+            const newCreds = {
+                username: newUsername || storedCreds.username || 'admin',
+                password: newPassword
+            };
+
+            localStorage.setItem('bvd_credentials', JSON.stringify(newCreds));
+
+            // Update session if username changed
+            if (newUsername) {
+                const session = JSON.parse(localStorage.getItem('bvd_session') || '{}');
+                session.user = newUsername;
+                localStorage.setItem('bvd_session', JSON.stringify(session));
+            }
+
+            // Show success message
+            document.getElementById('successMessage').style.display = 'block';
+
+            // Clear form
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newUsername').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+
+            // Reload current credentials
+            loadCurrentCredentials();
+
+            // Update user display
+            updateUserDisplay();
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function showError(message) {
+            document.getElementById('errorText').textContent = message;
+            document.getElementById('errorMessage').style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+
+        // Logo and Business Info Functions
+        function previewLogo(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Check file size (2MB max)
+            if (file.size > 2 * 1024 * 1024) {
+                alert('Logo file size must be less than 2MB');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const logoData = e.target.result;
+                localStorage.setItem('bvd_logo', logoData);
+
+                const preview = document.getElementById('currentLogo');
+                preview.innerHTML = `<img src="${logoData}" style="max-width: 200px; max-height: 100px;">`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function loadBusinessInfo() {
+            const businessInfo = JSON.parse(localStorage.getItem('bvd_business_info') || '{}');
+            const logo = localStorage.getItem('bvd_logo');
+
+            // Load logo
+            if (logo) {
+                document.getElementById('currentLogo').innerHTML = `<img src="${logo}" style="max-width: 200px; max-height: 100px;">`;
+            }
+
+            // Load business info
+            document.getElementById('businessName').value = businessInfo.name || '';
+            document.getElementById('businessPhone').value = businessInfo.phone || '';
+            document.getElementById('businessEmail').value = businessInfo.email || '';
+            document.getElementById('businessAddress').value = businessInfo.address || '';
+            document.getElementById('businessCity').value = businessInfo.city || '';
+            document.getElementById('businessState').value = businessInfo.state || '';
+            document.getElementById('businessZip').value = businessInfo.zip || '';
+        }
+
+        function saveBusinessInfo(event) {
+            event.preventDefault();
+
+            const businessInfo = {
+                name: document.getElementById('businessName').value,
+                phone: document.getElementById('businessPhone').value,
+                email: document.getElementById('businessEmail').value,
+                address: document.getElementById('businessAddress').value,
+                city: document.getElementById('businessCity').value,
+                state: document.getElementById('businessState').value,
+                zip: document.getElementById('businessZip').value
+            };
+
+            localStorage.setItem('bvd_business_info', JSON.stringify(businessInfo));
+
+            // Show success message
+            document.getElementById('businessSuccessMessage').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('businessSuccessMessage').style.display = 'none';
+            }, 3000);
+
+            window.scrollTo(0, 0);
+        }
+
+        // Load business info on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadBusinessInfo();
+        });
+    </script>
+</body>
+</html>

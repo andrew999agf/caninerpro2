@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health & Care - BVD Canine Pro</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="auth.js"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">BVD</div>
+            <div class="logo-text">Canine Pro</div>
+        </div>
+
+        <nav>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">
+                        📊 Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="dogs.html" class="nav-link">
+                        🐕 Dogs & Puppies
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="health.html" class="nav-link active">
+                        ❤️ Health & Care
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="contacts.html" class="nav-link">
+                        👥 Contacts
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="finance.html" class="nav-link">
+                        💰 Finance
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="tasks.html" class="nav-link">
+                        📋 Tasks
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="feed.html" class="nav-link">
+                        🌐 Community Feed
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="settings.html" class="nav-link">
+                        ⚙️ Settings
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-icon">👤</div>
+                <div class="user-details">
+                    <div class="user-name" id="currentUser">Admin</div>
+                    <button class="btn-logout" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="header">
+            <h1 class="page-title">Health & Care</h1>
+            <button class="btn btn-primary" onclick="openAddHealthModal()">➕ New Record</button>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Health Records</h2>
+            </div>
+            <div class="card-body">
+                <table class="data-table" id="healthTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Dog</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Veterinarian</th>
+                            <th>Next Due</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="healthTableBody">
+                        <!-- Health records will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Health Record Modal -->
+    <div class="modal" id="addHealthModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add Health Record</h2>
+                <button class="modal-close" onclick="closeModal('addHealthModal')">×</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Dog *</label>
+                <select class="form-select" id="healthDog">
+                    <option value="">Select dog...</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Type *</label>
+                    <select class="form-select" id="healthType">
+                        <option value="Vaccination">Vaccination</option>
+                        <option value="Checkup">Checkup</option>
+                        <option value="Treatment">Treatment</option>
+                        <option value="Surgery">Surgery</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date *</label>
+                    <input type="date" class="form-input" id="healthDate">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Description *</label>
+                <input type="text" class="form-input" id="healthDescription" placeholder="e.g., Rabies vaccine">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Veterinarian</label>
+                    <input type="text" class="form-input" id="healthVet" placeholder="Vet name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Next Due Date</label>
+                    <input type="date" class="form-input" id="healthNextDue">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Notes</label>
+                <textarea class="form-textarea" id="healthNotes" placeholder="Additional notes..."></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-secondary" onclick="closeModal('addHealthModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveHealth()">Add Record</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Health Record Modal -->
+    <div class="modal" id="editHealthModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Edit Health Record</h2>
+                <button class="modal-close" onclick="closeModal('editHealthModal')">×</button>
+            </div>
+
+            <input type="hidden" id="editHealthId">
+
+            <div class="form-group">
+                <label class="form-label">Dog *</label>
+                <select class="form-select" id="editHealthDog">
+                    <option value="">Select dog...</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Type *</label>
+                    <select class="form-select" id="editHealthType">
+                        <option value="Vaccination">Vaccination</option>
+                        <option value="Checkup">Checkup</option>
+                        <option value="Treatment">Treatment</option>
+                        <option value="Surgery">Surgery</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date *</label>
+                    <input type="date" class="form-input" id="editHealthDate">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Description *</label>
+                <input type="text" class="form-input" id="editHealthDescription" placeholder="e.g., Rabies vaccine">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Veterinarian</label>
+                    <input type="text" class="form-input" id="editHealthVet" placeholder="Vet name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Next Due Date</label>
+                    <input type="date" class="form-input" id="editHealthNextDue">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Notes</label>
+                <textarea class="form-textarea" id="editHealthNotes" placeholder="Additional notes..."></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-secondary" onclick="closeModal('editHealthModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="updateHealthRecord()">Update Record</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadHealthRecords();
+            populateDogDropdown();
+
+            // Set today's date as default
+            document.getElementById('healthDate').valueAsDate = new Date();
+        });
+
+        function loadHealthRecords() {
+            const healthRecords = getData('health');
+            const tbody = document.getElementById('healthTableBody');
+
+            if (healthRecords.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No health records added yet</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = healthRecords.map(record => `
+                <tr>
+                    <td>${record.date}</td>
+                    <td><strong>${record.dogName}</strong></td>
+                    <td><span class="badge">${record.type}</span></td>
+                    <td>${record.description}</td>
+                    <td>${record.vet || '-'}</td>
+                    <td>${record.nextDue || '-'}</td>
+                    <td>
+                        <button class="btn btn-primary btn-small" onclick="editHealthRecord(${record.id})">Edit</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteHealthRecord(${record.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateDogDropdown() {
+            const dogs = getData('dogs');
+            const select = document.getElementById('healthDog');
+
+            select.innerHTML = '<option value="">Select dog...</option>' +
+                dogs.map(dog => `<option value="${dog.id}">${dog.name}</option>`).join('');
+        }
+
+        function openAddHealthModal() {
+            populateDogDropdown();
+            document.getElementById('addHealthModal').classList.add('active');
+        }
+
+        function saveHealth() {
+            const dogId = document.getElementById('healthDog').value;
+            const type = document.getElementById('healthType').value;
+            const date = document.getElementById('healthDate').value;
+            const description = document.getElementById('healthDescription').value;
+            const vet = document.getElementById('healthVet').value;
+            const nextDue = document.getElementById('healthNextDue').value;
+            const notes = document.getElementById('healthNotes').value;
+
+            if (!dogId || !date || !description) {
+                alert('Please fill in all required fields (Dog, Date, Description)');
+                return;
+            }
+
+            const dogs = getData('dogs');
+            const dog = dogs.find(d => d.id == dogId);
+            const dogName = dog ? dog.name : 'Unknown';
+
+            const healthRecords = getData('health');
+            const newRecord = {
+                id: getNextId('health'),
+                dogId, dogName, type, date, description, vet, nextDue, notes
+            };
+
+            healthRecords.push(newRecord);
+            saveData('health', healthRecords);
+            loadHealthRecords();
+            closeModal('addHealthModal');
+
+            // Clear form
+            document.getElementById('healthDescription').value = '';
+            document.getElementById('healthVet').value = '';
+            document.getElementById('healthNextDue').value = '';
+            document.getElementById('healthNotes').value = '';
+            document.getElementById('healthDate').valueAsDate = new Date();
+
+            alert('Health record added successfully!');
+        }
+
+        function editHealthRecord(id) {
+            const healthRecords = getData('health');
+            const record = healthRecords.find(r => r.id === id);
+
+            if (!record) return;
+
+            // Populate dog dropdown for edit modal
+            const dogs = getData('dogs');
+            const select = document.getElementById('editHealthDog');
+            select.innerHTML = '<option value="">Select dog...</option>' +
+                dogs.map(dog => `<option value="${dog.id}">${dog.name}</option>`).join('');
+
+            document.getElementById('editHealthId').value = record.id;
+            document.getElementById('editHealthDog').value = record.dogId;
+            document.getElementById('editHealthType').value = record.type;
+            document.getElementById('editHealthDate').value = record.date;
+            document.getElementById('editHealthDescription').value = record.description;
+            document.getElementById('editHealthVet').value = record.vet || '';
+            document.getElementById('editHealthNextDue').value = record.nextDue || '';
+            document.getElementById('editHealthNotes').value = record.notes || '';
+
+            document.getElementById('editHealthModal').classList.add('active');
+        }
+
+        function updateHealthRecord() {
+            const id = parseInt(document.getElementById('editHealthId').value);
+            const dogId = document.getElementById('editHealthDog').value;
+            const type = document.getElementById('editHealthType').value;
+            const date = document.getElementById('editHealthDate').value;
+            const description = document.getElementById('editHealthDescription').value;
+            const vet = document.getElementById('editHealthVet').value;
+            const nextDue = document.getElementById('editHealthNextDue').value;
+            const notes = document.getElementById('editHealthNotes').value;
+
+            if (!dogId || !date || !description) {
+                alert('Please fill in all required fields (Dog, Date, Description)');
+                return;
+            }
+
+            const dogs = getData('dogs');
+            const dog = dogs.find(d => d.id == dogId);
+            const dogName = dog ? dog.name : 'Unknown';
+
+            let healthRecords = getData('health');
+            const index = healthRecords.findIndex(r => r.id === id);
+
+            if (index !== -1) {
+                healthRecords[index] = { id, dogId, dogName, type, date, description, vet, nextDue, notes };
+                saveData('health', healthRecords);
+                loadHealthRecords();
+                closeModal('editHealthModal');
+                alert('Health record updated successfully!');
+            }
+        }
+
+        function deleteHealthRecord(id) {
+            if (confirm('Are you sure you want to delete this health record?')) {
+                let healthRecords = getData('health');
+                healthRecords = healthRecords.filter(record => record.id !== id);
+                saveData('health', healthRecords);
+                loadHealthRecords();
+            }
+        }
+    </script>
+</body>
+</html>

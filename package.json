@@ -1,0 +1,35 @@
+{
+  "name": "bvd-canine-pro",
+  "version": "1.0.0",
+  "description": "BVD Canine Management Dashboard - Desktop Application",
+  "main": "main.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andrew999agf/Canine-Pro.git"
+  },
+  "keywords": [],
+  "author": "Bosque Valley Doodles",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/andrew999agf/Canine-Pro/issues"
+  },
+  "homepage": "https://github.com/andrew999agf/Canine-Pro#readme",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.bvd.caninepro",
+    "productName": "BVD Canine Pro",
+    "win": {
+      "target": ["nsis", "portable"],
+      "icon": "icon.ico"
+    }
+  }
+}

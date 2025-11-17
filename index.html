@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - BVD Canine Pro</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="auth.js"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">BVD</div>
+            <div class="logo-text">Canine Pro</div>
+        </div>
+
+        <nav>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link active">
+                        📊 Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="dogs.html" class="nav-link">
+                        🐕 Dogs & Puppies
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="health.html" class="nav-link">
+                        ❤️ Health & Care
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="contacts.html" class="nav-link">
+                        👥 Contacts
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="finance.html" class="nav-link">
+                        💰 Finance
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="tasks.html" class="nav-link">
+                        📋 Tasks
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="feed.html" class="nav-link">
+                        🌐 Community Feed
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="settings.html" class="nav-link">
+                        ⚙️ Settings
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-icon">👤</div>
+                <div class="user-details">
+                    <div class="user-name" id="currentUser">Admin</div>
+                    <button class="btn-logout" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="header">
+            <h1 class="page-title">Dashboard</h1>
+            <div class="business-tag" id="businessName">Bosque Valley Doodles</div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <a href="dogs.html" class="stat-card">
+                <div class="stat-value" id="statDogs">0</div>
+                <div class="stat-label">Active Dogs</div>
+            </a>
+            <a href="contacts.html" class="stat-card">
+                <div class="stat-value" id="statClients">0</div>
+                <div class="stat-label">Contacts</div>
+            </a>
+            <a href="finance.html" class="stat-card">
+                <div class="stat-value" id="statRevenue">$0</div>
+                <div class="stat-label">Total Revenue</div>
+            </a>
+            <a href="tasks.html" class="stat-card">
+                <div class="stat-value" id="statTasks">0</div>
+                <div class="stat-label">Active Tasks</div>
+            </a>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- Tasks -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Today's Tasks</h2>
+                    <a href="tasks.html" class="btn btn-secondary btn-small">View All</a>
+                </div>
+                <div class="card-body">
+                    <ul class="task-list" id="dashboardTasks">
+                        <li class="empty-state">No tasks for today</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Quick Actions</h2>
+                </div>
+                <div class="card-body">
+                    <div class="actions-grid">
+                        <a href="dogs.html" class="action-btn">
+                            <span class="action-icon">🐕</span>
+                            <span class="action-title">Add Dog</span>
+                        </a>
+                        <a href="health.html" class="action-btn">
+                            <span class="action-icon">💉</span>
+                            <span class="action-title">Health Record</span>
+                        </a>
+                        <a href="finance.html" class="action-btn">
+                            <span class="action-icon">💳</span>
+                            <span class="action-title">New Invoice</span>
+                        </a>
+                        <a href="contacts.html" class="action-btn">
+                            <span class="action-icon">👤</span>
+                            <span class="action-title">Add Contact</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Recent Dogs</h2>
+            </div>
+            <div class="card-body">
+                <table class="data-table" id="recentDogsTable">
+                    <thead>
+                        <tr>
+                            <th>Dog Name</th>
+                            <th>Breed</th>
+                            <th>Owner</th>
+                            <th>Gender</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentDogsBody">
+                        <tr>
+                            <td colspan="4" class="empty-state">No dogs added yet</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+    <script>
+        // Load and display dashboard data
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardData();
+        });
+
+        function loadDashboardData() {
+            const dogs = getData('dogs');
+            const clients = getData('clients');
+            const invoices = getData('invoices');
+            const tasks = getData('tasks');
+
+            // Update stats
+            document.getElementById('statDogs').textContent = dogs.length;
+            document.getElementById('statClients').textContent = clients.length;
+
+            const totalRevenue = invoices.reduce((sum, inv) => sum + parseFloat(inv.amount || 0), 0);
+            document.getElementById('statRevenue').textContent = '$' + totalRevenue.toLocaleString();
+
+            const activeTasks = tasks.filter(t => !t.completed).length;
+            document.getElementById('statTasks').textContent = activeTasks;
+
+            // Load tasks
+            loadDashboardTasks();
+
+            // Load recent dogs
+            loadRecentDogs();
+        }
+
+        function loadDashboardTasks() {
+            const tasks = getData('tasks');
+            const tasksList = document.getElementById('dashboardTasks');
+
+            const incompleteTasks = tasks.filter(t => !t.completed).slice(0, 4);
+
+            if (incompleteTasks.length === 0) {
+                tasksList.innerHTML = '<li class="empty-state">No active tasks</li>';
+                return;
+            }
+
+            tasksList.innerHTML = incompleteTasks.map(task => `
+                <li class="task-item ${task.completed ? 'completed' : ''}">
+                    <div class="task-checkbox ${task.completed ? 'checked' : ''}" onclick="toggleTask(${task.id})"></div>
+                    <div class="task-title">${task.title}</div>
+                </li>
+            `).join('');
+        }
+
+        function loadRecentDogs() {
+            const dogs = getData('dogs');
+            const tbody = document.getElementById('recentDogsBody');
+
+            if (dogs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No dogs added yet</td></tr>';
+                return;
+            }
+
+            const recentDogs = dogs.slice(0, 5);
+            tbody.innerHTML = recentDogs.map(dog => `
+                <tr>
+                    <td><strong>${dog.name}</strong></td>
+                    <td>${dog.breed || '-'}</td>
+                    <td>${dog.owner || '-'}</td>
+                    <td>${dog.gender || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function toggleTask(id) {
+            const tasks = getData('tasks');
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveData('tasks', tasks);
+                loadDashboardTasks();
+                loadDashboardData();
+            }
+        }
+    </script>
+</body>
+</html>

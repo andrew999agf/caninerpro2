@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks - BVD Canine Pro</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="auth.js"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">BVD</div>
+            <div class="logo-text">Canine Pro</div>
+        </div>
+
+        <nav>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">
+                        📊 Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="dogs.html" class="nav-link">
+                        🐕 Dogs & Puppies
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="health.html" class="nav-link">
+                        ❤️ Health & Care
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="clients.html" class="nav-link">
+                        👥 Clients
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="finance.html" class="nav-link">
+                        💰 Finance
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="tasks.html" class="nav-link active">
+                        📋 Tasks
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="feed.html" class="nav-link">
+                        🌐 Community Feed
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="settings.html" class="nav-link">
+                        ⚙️ Settings
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-icon">👤</div>
+                <div class="user-details">
+                    <div class="user-name" id="currentUser">Admin</div>
+                    <button class="btn-logout" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="header">
+            <h1 class="page-title">Tasks</h1>
+            <button class="btn btn-primary" onclick="openAddTaskModal()">➕ New Task</button>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">All Tasks</h2>
+            </div>
+            <div class="card-body">
+                <ul class="task-list" id="allTasksList">
+                    <!-- Tasks will be populated by JavaScript -->
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Task Modal -->
+    <div class="modal" id="addTaskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Task</h2>
+                <button class="modal-close" onclick="closeModal('addTaskModal')">×</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Task Title *</label>
+                <input type="text" class="form-input" id="taskTitle" placeholder="e.g., Morning patrol">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Due Date</label>
+                    <input type="date" class="form-input" id="taskDate">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Time</label>
+                    <input type="time" class="form-input" id="taskTime">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Category</label>
+                <select class="form-select" id="taskCategory">
+                    <option value="General">General</option>
+                    <option value="Health">Health</option>
+                    <option value="Patrol">Patrol</option>
+                    <option value="Client">Client</option>
+                    <option value="Finance">Finance</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Notes</label>
+                <textarea class="form-textarea" id="taskNotes" placeholder="Additional details..."></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-secondary" onclick="closeModal('addTaskModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveTask()">Add Task</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div class="modal" id="editTaskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Edit Task</h2>
+                <button class="modal-close" onclick="closeModal('editTaskModal')">×</button>
+            </div>
+
+            <input type="hidden" id="editTaskId">
+
+            <div class="form-group">
+                <label class="form-label">Task Title *</label>
+                <input type="text" class="form-input" id="editTaskTitle" placeholder="e.g., Morning patrol">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Due Date</label>
+                    <input type="date" class="form-input" id="editTaskDate">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Time</label>
+                    <input type="time" class="form-input" id="editTaskTime">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Category</label>
+                <select class="form-select" id="editTaskCategory">
+                    <option value="General">General</option>
+                    <option value="Health">Health</option>
+                    <option value="Patrol">Patrol</option>
+                    <option value="Client">Client</option>
+                    <option value="Finance">Finance</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Notes</label>
+                <textarea class="form-textarea" id="editTaskNotes" placeholder="Additional details..."></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-secondary" onclick="closeModal('editTaskModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="updateTask()">Update Task</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTasks();
+
+            // Set today's date as default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('taskDate').value = today;
+        });
+
+        function loadTasks() {
+            const tasks = getData('tasks');
+            const tasksList = document.getElementById('allTasksList');
+
+            if (tasks.length === 0) {
+                tasksList.innerHTML = '<li class="empty-state">No tasks added yet</li>';
+                return;
+            }
+
+            tasksList.innerHTML = tasks.map(task => `
+                <li class="task-item ${task.completed ? 'completed' : ''}">
+                    <div class="task-checkbox ${task.completed ? 'checked' : ''}" onclick="toggleTask(${task.id})"></div>
+                    <div class="task-title">${task.title}</div>
+                    <div class="task-actions">
+                        <button class="btn btn-primary btn-small" onclick="editTask(${task.id})">Edit</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteTask(${task.id})">Delete</button>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        function openAddTaskModal() {
+            document.getElementById('addTaskModal').classList.add('active');
+        }
+
+        function toggleTask(id) {
+            const tasks = getData('tasks');
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveData('tasks', tasks);
+                loadTasks();
+            }
+        }
+
+        function deleteTask(id) {
+            if (confirm('Are you sure you want to delete this task?')) {
+                let tasks = getData('tasks');
+                tasks = tasks.filter(t => t.id !== id);
+                saveData('tasks', tasks);
+                loadTasks();
+            }
+        }
+
+        function saveTask() {
+            const title = document.getElementById('taskTitle').value.trim();
+            const date = document.getElementById('taskDate').value;
+            const time = document.getElementById('taskTime').value;
+            const category = document.getElementById('taskCategory').value;
+            const notes = document.getElementById('taskNotes').value;
+
+            if (!title) {
+                alert('Please enter a task title');
+                return;
+            }
+
+            const tasks = getData('tasks');
+            const newTask = {
+                id: getNextId('tasks'),
+                title: title,
+                date: date,
+                time: time,
+                category: category,
+                notes: notes,
+                completed: false
+            };
+
+            tasks.push(newTask);
+            saveData('tasks', tasks);
+            loadTasks();
+            closeModal('addTaskModal');
+
+            // Clear form
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskTime').value = '';
+            document.getElementById('taskNotes').value = '';
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('taskDate').value = today;
+
+            alert('Task added successfully!');
+        }
+
+        function editTask(id) {
+            const tasks = getData('tasks');
+            const task = tasks.find(t => t.id === id);
+
+            if (!task) return;
+
+            document.getElementById('editTaskId').value = task.id;
+            document.getElementById('editTaskTitle').value = task.title;
+            document.getElementById('editTaskDate').value = task.date || '';
+            document.getElementById('editTaskTime').value = task.time || '';
+            document.getElementById('editTaskCategory').value = task.category || 'General';
+            document.getElementById('editTaskNotes').value = task.notes || '';
+
+            document.getElementById('editTaskModal').classList.add('active');
+        }
+
+        function updateTask() {
+            const id = parseInt(document.getElementById('editTaskId').value);
+            const title = document.getElementById('editTaskTitle').value.trim();
+            const date = document.getElementById('editTaskDate').value;
+            const time = document.getElementById('editTaskTime').value;
+            const category = document.getElementById('editTaskCategory').value;
+            const notes = document.getElementById('editTaskNotes').value;
+
+            if (!title) {
+                alert('Please enter a task title');
+                return;
+            }
+
+            let tasks = getData('tasks');
+            const index = tasks.findIndex(t => t.id === id);
+
+            if (index !== -1) {
+                tasks[index].title = title;
+                tasks[index].date = date;
+                tasks[index].time = time;
+                tasks[index].category = category;
+                tasks[index].notes = notes;
+
+                saveData('tasks', tasks);
+                loadTasks();
+                closeModal('editTaskModal');
+                alert('Task updated successfully!');
+            }
+        }
+    </script>
+</body>
+</html>

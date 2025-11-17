@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - BVD Canine Pro</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+        }
+
+        .login-logo {
+            margin-bottom: 30px;
+        }
+
+        .login-logo-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .login-title {
+            font-size: 28px;
+            color: var(--dark);
+            margin: 0 0 10px 0;
+        }
+
+        .login-subtitle {
+            color: #666;
+            margin: 0 0 30px 0;
+        }
+
+        .login-form {
+            text-align: left;
+        }
+
+        .login-error {
+            background: #fee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .login-error.show {
+            display: block;
+        }
+
+        .login-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 5px;
+        }
+
+        .password-toggle:hover {
+            color: var(--primary);
+        }
+
+        .form-group-password {
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-logo">
+                <div class="login-logo-icon">BVD</div>
+                <h1 class="login-title">Canine Pro</h1>
+                <p class="login-subtitle">Management Dashboard</p>
+            </div>
+
+            <div class="login-error" id="loginError">
+                Invalid username or password
+            </div>
+
+            <form class="login-form" id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input
+                        type="text"
+                        class="form-input"
+                        id="username"
+                        placeholder="Enter your username"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group form-group-password">
+                    <label class="form-label">Password</label>
+                    <input
+                        type="password"
+                        class="form-input"
+                        id="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+                    <button type="button" class="password-toggle" onclick="togglePassword()">Show</button>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 20px;">
+                    Sign In
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <strong>Default Credentials (CHANGE THESE!):</strong><br>
+                Username: <code>admin</code><br>
+                Password: <code>bvdcanine2024</code><br><br>
+                <small>⚠️ Change your password after first login!</small>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleBtn = event.target;
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.textContent = 'Hide';
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.textContent = 'Show';
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('loginError');
+
+            // Get stored credentials or use defaults
+            const storedCreds = JSON.parse(localStorage.getItem('bvd_credentials') || '{}');
+            const validUsername = storedCreds.username || 'admin';
+            const validPassword = storedCreds.password || 'bvdcanine2024';
+
+            if (username === validUsername && password === validPassword) {
+                // Create session
+                const session = {
+                    user: username,
+                    loginTime: new Date().toISOString(),
+                    token: generateToken()
+                };
+
+                localStorage.setItem('bvd_session', JSON.stringify(session));
+                sessionStorage.setItem('bvd_authenticated', 'true');
+
+                // Redirect to dashboard
+                window.location.href = 'index.html';
+            } else {
+                // Show error
+                errorDiv.classList.add('show');
+                setTimeout(() => {
+                    errorDiv.classList.remove('show');
+                }, 3000);
+
+                // Clear password field
+                document.getElementById('password').value = '';
+            }
+        }
+
+        function generateToken() {
+            return Math.random().toString(36).substr(2) + Date.now().toString(36);
+        }
+
+        // Check if already logged in
+        window.addEventListener('DOMContentLoaded', function() {
+            const session = localStorage.getItem('bvd_session');
+            const authenticated = sessionStorage.getItem('bvd_authenticated');
+
+            if (session && authenticated === 'true') {
+                window.location.href = 'index.html';
+            }
+        });
+    </script>
+</body>
+</html>

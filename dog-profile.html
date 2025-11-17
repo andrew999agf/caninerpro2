@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dog Profile - BVD Canine Pro</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="auth.js"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">BVD</div>
+            <div class="logo-text">Canine Pro</div>
+        </div>
+
+        <nav>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">
+                        📊 Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="dogs.html" class="nav-link active">
+                        🐕 Dogs & Puppies
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="health.html" class="nav-link">
+                        ❤️ Health & Care
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="clients.html" class="nav-link">
+                        👥 Clients
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="finance.html" class="nav-link">
+                        💰 Finance
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="tasks.html" class="nav-link">
+                        📋 Tasks
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="feed.html" class="nav-link">
+                        🌐 Community Feed
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="settings.html" class="nav-link">
+                        ⚙️ Settings
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-icon">👤</div>
+                <div class="user-details">
+                    <div class="user-name" id="currentUser">Admin</div>
+                    <button class="btn-logout" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="header">
+            <h1 class="page-title" id="dogName">Dog Profile</h1>
+            <div>
+                <button class="btn btn-primary" onclick="editDog()">✏️ Edit</button>
+                <button class="btn btn-secondary" onclick="window.location.href='dogs.html'">← Back to Dogs</button>
+            </div>
+        </div>
+
+        <!-- Profile Card -->
+        <div class="card">
+            <div class="card-body">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                    <div>
+                        <div style="color: var(--text-secondary); margin-bottom: 0.5rem;">Dog ID</div>
+                        <div style="font-size: 1.25rem; font-weight: 600;" id="dogId">-</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--text-secondary); margin-bottom: 0.5rem;">Breed</div>
+                        <div style="font-size: 1.25rem; font-weight: 600;" id="dogBreed">-</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--text-secondary); margin-bottom: 0.5rem;">Date of Birth</div>
+                        <div style="font-size: 1.25rem; font-weight: 600;" id="dogDob">-</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--text-secondary); margin-bottom: 0.5rem;">Age</div>
+                        <div style="font-size: 1.25rem; font-weight: 600;" id="dogAge">-</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--text-secondary); margin-bottom: 0.5rem;">Gender</div>
+                        <div style="font-size: 1.25rem; font-weight: 600;" id="dogGender">-</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--text-secondary); margin-bottom: 0.5rem;">Color</div>
+                        <div style="font-size: 1.25rem; font-weight: 600;" id="dogColor">-</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--text-secondary); margin-bottom: 0.5rem;">Weight</div>
+                        <div style="font-size: 1.25rem; font-weight: 600;" id="dogWeight">-</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--text-secondary); margin-bottom: 0.5rem;">Status</div>
+                        <div style="font-size: 1.25rem; font-weight: 600;" id="dogStatus">-</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--text-secondary); margin-bottom: 0.5rem;">Owner</div>
+                        <div style="font-size: 1.25rem; font-weight: 600;" id="dogOwner">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Notes</h2>
+            </div>
+            <div class="card-body">
+                <p id="dogNotes" style="white-space: pre-wrap;">No notes available.</p>
+            </div>
+        </div>
+
+        <!-- Health Records -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Health Records</h2>
+                <a href="health.html" class="btn btn-primary btn-small">+ Add Record</a>
+            </div>
+            <div class="card-body">
+                <div id="healthRecords">
+                    <p style="color: var(--text-secondary);">No health records found for this dog.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+    <script>
+        let currentDogId = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get dog ID from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            currentDogId = parseInt(urlParams.get('id'));
+
+            if (!currentDogId) {
+                alert('No dog ID provided');
+                window.location.href = 'dogs.html';
+                return;
+            }
+
+            loadDogProfile();
+            loadHealthRecords();
+        });
+
+        function loadDogProfile() {
+            const dogs = getData('dogs');
+            const dog = dogs.find(d => d.id === currentDogId);
+
+            if (!dog) {
+                alert('Dog not found');
+                window.location.href = 'dogs.html';
+                return;
+            }
+
+            // Populate profile
+            document.getElementById('dogName').textContent = dog.name;
+            document.getElementById('dogId').textContent = dog.dogId || 'N/A';
+            document.getElementById('dogBreed').textContent = dog.breed || 'N/A';
+            document.getElementById('dogDob').textContent = dog.dob ? new Date(dog.dob).toLocaleDateString() : 'N/A';
+            document.getElementById('dogAge').textContent = calculateAge(dog.dob) || 'N/A';
+            document.getElementById('dogGender').textContent = dog.gender || 'N/A';
+            document.getElementById('dogColor').textContent = dog.color || 'N/A';
+            document.getElementById('dogWeight').textContent = dog.weight || 'N/A';
+            document.getElementById('dogStatus').textContent = dog.status || 'N/A';
+            document.getElementById('dogOwner').textContent = dog.owner || 'N/A';
+            document.getElementById('dogNotes').textContent = dog.notes || 'No notes available.';
+        }
+
+        function loadHealthRecords() {
+            const health = getData('health');
+            const dogs = getData('dogs');
+            const currentDog = dogs.find(d => d.id === currentDogId);
+            
+            if (!currentDog) return;
+            
+            // Filter health records by matching dog name (since health records store dogName, not dogId)
+            const dogRecords = health.filter(h => h.dogName === currentDog.name);
+
+            const container = document.getElementById('healthRecords');
+
+            if (dogRecords.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-secondary);">No health records found for this dog.</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Vet</th>
+                            <th>Next Due</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${dogRecords.map(record => `
+                            <tr>
+                                <td>${new Date(record.date).toLocaleDateString()}</td>
+                                <td><span class="status status-active">${record.type}</span></td>
+                                <td>${record.description}</td>
+                                <td>${record.vet || '-'}</td>
+                                <td>${record.nextDue ? new Date(record.nextDue).toLocaleDateString() : '-'}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function editDog() {
+            window.location.href = `dogs.html?edit=${currentDogId}`;
+        }
+    </script>
+</body>
+</html>
