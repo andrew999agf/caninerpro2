@@ -218,6 +218,15 @@
         }
 
         function openAddTaskModal() {
+            // Reset form
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskTime').value = '';
+            document.getElementById('taskCategory').value = 'General';
+            document.getElementById('taskNotes').value = '';
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('taskDate').value = today;
+
+            // Open modal
             document.getElementById('addTaskModal').classList.add('active');
         }
 
@@ -266,16 +275,16 @@
             tasks.push(newTask);
             saveData('tasks', tasks);
             loadTasks();
-            closeModal('addTaskModal');
 
             // Clear form
             document.getElementById('taskTitle').value = '';
             document.getElementById('taskTime').value = '';
             document.getElementById('taskNotes').value = '';
+            document.getElementById('taskCategory').value = 'General';
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('taskDate').value = today;
 
-            alert('Task added successfully!');
+            closeModal('addTaskModal');
         }
 
         function editTask(id) {
@@ -320,7 +329,6 @@
                 saveData('tasks', tasks);
                 loadTasks();
                 closeModal('editTaskModal');
-                alert('Task updated successfully!');
             }
         }
     </script>

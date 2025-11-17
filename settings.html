@@ -191,6 +191,40 @@
 
         <div class="card" style="margin-top: 20px;">
             <div class="card-header">
+                <h2 class="card-title">💾 Backup & Restore Data</h2>
+            </div>
+            <div class="card-body">
+                <div id="backupSuccessMessage" class="alert alert-success" style="background: #d4edda; border-left: 4px solid #28a745; padding: 15px; margin-bottom: 20px; display: none;">
+                    <strong>✓ Backup created successfully!</strong>
+                </div>
+
+                <div id="restoreSuccessMessage" class="alert alert-success" style="background: #d4edda; border-left: 4px solid #28a745; padding: 15px; margin-bottom: 20px; display: none;">
+                    <strong>✓ Data restored successfully!</strong>
+                </div>
+
+                <div id="backupErrorMessage" class="alert alert-danger" style="background: #f8d7da; border-left: 4px solid #dc3545; padding: 15px; margin-bottom: 20px; display: none;">
+                    <strong>✗ Error:</strong> <span id="backupErrorText"></span>
+                </div>
+
+                <p><strong>Backup Your Data:</strong> Create a complete backup of all your dog records, health data, contacts, tasks, invoices, and settings. The backup will be saved as a JSON file that you can store safely on your computer.</p>
+
+                <button class="btn btn-success" onclick="createBackup()" style="margin-top: 15px; margin-bottom: 30px;">
+                    💾 Create Backup
+                </button>
+
+                <hr style="margin: 30px 0; border: none; border-top: 2px solid var(--border-light);">
+
+                <p><strong>Restore From Backup:</strong> Upload a previously created backup file to restore all your data. <strong style="color: var(--danger);">Warning: This will overwrite all current data!</strong></p>
+
+                <input type="file" id="restoreFileInput" accept=".json" style="display: none;" onchange="restoreBackup(event)">
+                <button class="btn btn-primary" onclick="document.getElementById('restoreFileInput').click()" style="margin-top: 15px;">
+                    📂 Restore From Backup
+                </button>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+            <div class="card-header">
                 <h2 class="card-title">Feed Link</h2>
             </div>
             <div class="card-body">
@@ -387,6 +421,121 @@
         document.addEventListener('DOMContentLoaded', function() {
             loadBusinessInfo();
         });
+
+        // Backup and Restore Functions
+        function createBackup() {
+            try {
+                // Gather all data
+                const backupData = {
+                    version: '1.0',
+                    timestamp: new Date().toISOString(),
+                    data: {
+                        dogs: getData('dogs'),
+                        clients: getData('clients'),
+                        tasks: getData('tasks'),
+                        health: getData('health'),
+                        invoices: getData('invoices')
+                    },
+                    settings: {
+                        credentials: JSON.parse(localStorage.getItem('bvd_credentials') || '{}'),
+                        businessInfo: JSON.parse(localStorage.getItem('bvd_business_info') || '{}'),
+                        logo: localStorage.getItem('bvd_logo')
+                    }
+                };
+
+                // Create downloadable file
+                const dataStr = JSON.stringify(backupData, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+
+                // Create download link
+                const downloadLink = document.createElement('a');
+                const timestamp = new Date().toISOString().split('T')[0];
+                downloadLink.href = url;
+                downloadLink.download = `bvd-canine-backup-${timestamp}.json`;
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+                URL.revokeObjectURL(url);
+
+                // Show success message
+                document.getElementById('backupSuccessMessage').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('backupSuccessMessage').style.display = 'none';
+                }, 5000);
+
+                console.log('Backup created successfully');
+            } catch (error) {
+                console.error('Backup error:', error);
+                document.getElementById('backupErrorText').textContent = 'Failed to create backup: ' + error.message;
+                document.getElementById('backupErrorMessage').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('backupErrorMessage').style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        function restoreBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Confirm with user
+            if (!confirm('Are you sure you want to restore from this backup? This will OVERWRITE all current data!')) {
+                event.target.value = ''; // Reset file input
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const backupData = JSON.parse(e.target.result);
+
+                    // Validate backup structure
+                    if (!backupData.version || !backupData.data) {
+                        throw new Error('Invalid backup file format');
+                    }
+
+                    // Restore all data
+                    if (backupData.data.dogs) saveData('dogs', backupData.data.dogs);
+                    if (backupData.data.clients) saveData('clients', backupData.data.clients);
+                    if (backupData.data.tasks) saveData('tasks', backupData.data.tasks);
+                    if (backupData.data.health) saveData('health', backupData.data.health);
+                    if (backupData.data.invoices) saveData('invoices', backupData.data.invoices);
+
+                    // Restore settings
+                    if (backupData.settings) {
+                        if (backupData.settings.credentials) {
+                            localStorage.setItem('bvd_credentials', JSON.stringify(backupData.settings.credentials));
+                        }
+                        if (backupData.settings.businessInfo) {
+                            localStorage.setItem('bvd_business_info', JSON.stringify(backupData.settings.businessInfo));
+                        }
+                        if (backupData.settings.logo) {
+                            localStorage.setItem('bvd_logo', backupData.settings.logo);
+                        }
+                    }
+
+                    // Show success message
+                    document.getElementById('restoreSuccessMessage').style.display = 'block';
+
+                    // Reload the page after a short delay
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2000);
+
+                } catch (error) {
+                    console.error('Restore error:', error);
+                    document.getElementById('backupErrorText').textContent = 'Failed to restore backup: ' + error.message;
+                    document.getElementById('backupErrorMessage').style.display = 'block';
+                    setTimeout(() => {
+                        document.getElementById('backupErrorMessage').style.display = 'none';
+                    }, 5000);
+                }
+            };
+
+            reader.readAsText(file);
+            event.target.value = ''; // Reset file input
+        }
     </script>
 </body>
 </html>

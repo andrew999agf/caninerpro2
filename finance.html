@@ -460,7 +460,6 @@
                         id: window.editingInvoiceId,
                         client, amount, date, description, status
                     };
-                    alert('Invoice updated successfully!');
                 }
                 delete window.editingInvoiceId;
                 document.querySelector('#addInvoiceModal .modal-title').textContent = 'Add New Invoice';
@@ -471,19 +470,20 @@
                     client, amount, date, description, status
                 };
                 invoices.push(newInvoice);
-                alert('Invoice created! Click "Generate" to create the PDF.');
             }
 
             saveData('invoices', invoices);
             loadInvoices();
             updateStats();
-            closeModal('addInvoiceModal');
 
             // Clear form
             document.getElementById('invoiceClient').value = '';
             document.getElementById('invoiceAmount').value = '';
             document.getElementById('invoiceDescription').value = '';
+            document.getElementById('invoiceStatus').value = 'Pending';
             document.getElementById('invoiceDate').valueAsDate = new Date();
+
+            closeModal('addInvoiceModal');
         }
 
         function previewInvoice(id) {
