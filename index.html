@@ -141,24 +141,80 @@
             </div>
         </div>
 
-        <!-- Recent Activity -->
-        <div class="card">
-            <div class="card-header">
-                <h2 class="card-title">Recent Dogs</h2>
+        <!-- Active Dogs by Category -->
+        <div class="dog-category">
+            <div class="category-header">
+                🐕 Current Breeding Dogs
             </div>
-            <div class="card-body">
-                <table class="data-table" id="recentDogsTable">
+            <div class="category-body">
+                <table class="data-table" id="breedingDogsTable">
                     <thead>
                         <tr>
-                            <th>Dog Name</th>
+                            <th>ID</th>
+                            <th>Name</th>
                             <th>Breed</th>
-                            <th>Owner</th>
+                            <th>DOB</th>
+                            <th>Age</th>
+                            <th>Current Weight</th>
                             <th>Gender</th>
                         </tr>
                     </thead>
-                    <tbody id="recentDogsBody">
+                    <tbody id="breedingDogsBody">
                         <tr>
-                            <td colspan="4" class="empty-state">No dogs added yet</td>
+                            <td colspan="7" class="empty-state">No breeding dogs</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="dog-category">
+            <div class="category-header">
+                🏠 Puppies Ready for New Homes
+            </div>
+            <div class="category-body">
+                <table class="data-table" id="readyPuppiesTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Breed</th>
+                            <th>DOB</th>
+                            <th>Age</th>
+                            <th>Current Weight</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="readyPuppiesBody">
+                        <tr>
+                            <td colspan="7" class="empty-state">No puppies ready for homes</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="dog-category">
+            <div class="category-header">
+                🐾 All Puppies Born in Breeding Program
+            </div>
+            <div class="category-body">
+                <table class="data-table" id="allPuppiesTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Breed</th>
+                            <th>DOB</th>
+                            <th>Age</th>
+                            <th>Current Weight</th>
+                            <th>Status</th>
+                            <th>Owner</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allPuppiesBody">
+                        <tr>
+                            <td colspan="8" class="empty-state">No puppies born yet</td>
                         </tr>
                     </tbody>
                 </table>
@@ -217,22 +273,71 @@
 
         function loadRecentDogs() {
             const dogs = getData('dogs');
-            const tbody = document.getElementById('recentDogsBody');
 
-            if (dogs.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No dogs added yet</td></tr>';
-                return;
+            // Load breeding dogs
+            const breedingDogs = dogs.filter(d => d.status === 'Breeding Dog');
+            const breedingBody = document.getElementById('breedingDogsBody');
+
+            if (breedingDogs.length === 0) {
+                breedingBody.innerHTML = '<tr><td colspan="7" class="empty-state">No breeding dogs</td></tr>';
+            } else {
+                breedingBody.innerHTML = breedingDogs.map(dog => `
+                    <tr onclick="window.location.href='dog-profile.html?id=${dog.id}'" style="cursor: pointer;">
+                        <td><strong style="font-family: monospace; color: var(--accent);">${dog.dogId || 'N/A'}</strong></td>
+                        <td><strong>${dog.name}</strong></td>
+                        <td>${dog.breed || '-'}</td>
+                        <td>${dog.dob ? new Date(dog.dob).toLocaleDateString() : 'N/A'}</td>
+                        <td>${calculateAge(dog.dob) || 'N/A'}</td>
+                        <td>${dog.weight || 'N/A'}</td>
+                        <td>${dog.gender || '-'}</td>
+                    </tr>
+                `).join('');
             }
 
-            const recentDogs = dogs.slice(0, 5);
-            tbody.innerHTML = recentDogs.map(dog => `
-                <tr>
-                    <td><strong>${dog.name}</strong></td>
-                    <td>${dog.breed || '-'}</td>
-                    <td>${dog.owner || '-'}</td>
-                    <td>${dog.gender || '-'}</td>
-                </tr>
-            `).join('');
+            // Load puppies ready for new homes (Available or Reserved)
+            const readyPuppies = dogs.filter(d =>
+                d.status === 'Puppy - Available' || d.status === 'Puppy - Reserved'
+            );
+            const readyBody = document.getElementById('readyPuppiesBody');
+
+            if (readyPuppies.length === 0) {
+                readyBody.innerHTML = '<tr><td colspan="7" class="empty-state">No puppies ready for homes</td></tr>';
+            } else {
+                readyBody.innerHTML = readyPuppies.map(dog => `
+                    <tr onclick="window.location.href='dog-profile.html?id=${dog.id}'" style="cursor: pointer;">
+                        <td><strong style="font-family: monospace; color: var(--accent);">${dog.dogId || 'N/A'}</strong></td>
+                        <td><strong>${dog.name}</strong></td>
+                        <td>${dog.breed || '-'}</td>
+                        <td>${dog.dob ? new Date(dog.dob).toLocaleDateString() : 'N/A'}</td>
+                        <td>${calculateAge(dog.dob) || 'N/A'}</td>
+                        <td>${dog.weight || 'N/A'}</td>
+                        <td><span class="status-badge status-${(dog.status || '').toLowerCase().replace(/\s+/g, '-').replace('puppy-', '')}">${dog.status || 'N/A'}</span></td>
+                    </tr>
+                `).join('');
+            }
+
+            // Load all puppies born in the program
+            const allPuppies = dogs.filter(d =>
+                d.status && d.status.startsWith('Puppy')
+            );
+            const allBody = document.getElementById('allPuppiesBody');
+
+            if (allPuppies.length === 0) {
+                allBody.innerHTML = '<tr><td colspan="8" class="empty-state">No puppies born yet</td></tr>';
+            } else {
+                allBody.innerHTML = allPuppies.map(dog => `
+                    <tr onclick="window.location.href='dog-profile.html?id=${dog.id}'" style="cursor: pointer;">
+                        <td><strong style="font-family: monospace; color: var(--accent);">${dog.dogId || 'N/A'}</strong></td>
+                        <td><strong>${dog.name}</strong></td>
+                        <td>${dog.breed || '-'}</td>
+                        <td>${dog.dob ? new Date(dog.dob).toLocaleDateString() : 'N/A'}</td>
+                        <td>${calculateAge(dog.dob) || 'N/A'}</td>
+                        <td>${dog.weight || 'N/A'}</td>
+                        <td><span class="status-badge status-${(dog.status || '').toLowerCase().replace(/\s+/g, '-').replace('puppy-', '')}">${dog.status || 'N/A'}</span></td>
+                        <td>${dog.owner || '-'}</td>
+                    </tr>
+                `).join('');
+            }
         }
 
         function toggleTask(id) {
